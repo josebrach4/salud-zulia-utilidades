@@ -5,8 +5,9 @@ import ReceiptView from './components/ReceiptView';
 import BatchPrintModal from './components/BatchPrintModal';
 import SettingsModal from './components/SettingsModal';
 import SheetSyncModal from './components/SheetSyncModal';
+import EmployeeModal from './components/EmployeeModal';
 import defaultEmployees from './data/defaultEmployees.json';
-import { Printer, Check, Copy, User, Users, Scissors, ArrowRight, UserPlus } from 'lucide-react';
+import { Printer, Check, Copy, Edit3, UserPlus, Users, Scissors, ArrowRight } from 'lucide-react';
 import { formatBs } from './utils/formatters';
 
 const DEFAULT_CONFIG = {
@@ -19,7 +20,7 @@ const DEFAULT_CONFIG = {
 
 export default function App() {
   const [employees, setEmployees] = useState(() => {
-    const saved = localStorage.getItem('sz_employees_v1');
+    const saved = localStorage.getItem('sz_employees_v2');
     return saved ? JSON.parse(saved) : defaultEmployees;
   });
 
@@ -43,14 +44,17 @@ export default function App() {
   // Print mode: 'two_different_workers', 'two_same_worker', 'single_page'
   const [printMode, setPrintMode] = useState('two_different_workers');
 
+  // Modals state
   const [isBatchPrintOpen, setIsBatchPrintOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isSyncOpen, setIsSyncOpen] = useState(false);
+  const [isEmployeeModalOpen, setIsEmployeeModalOpen] = useState(false);
+  const [employeeToEdit, setEmployeeToEdit] = useState(null); // null = Agregar nuevo
   const [copiedLink, setCopiedLink] = useState(false);
 
   // Persistence
   useEffect(() => {
-    localStorage.setItem('sz_employees_v1', JSON.stringify(employees));
+    localStorage.setItem('sz_employees_v2', JSON.stringify(employees));
   }, [employees]);
 
   useEffect(() => {
@@ -72,7 +76,7 @@ export default function App() {
     }
   }, [employees]);
 
-  // When selectedEmployee changes, automatically set secondEmployee to the next one in list if in two_different_workers mode
+  // Selection handlers
   const handleSelectFirstEmployee = (emp) => {
     setSelectedEmployee(emp);
     const currIdx = employees.findIndex(e => e.id === emp.id);
@@ -88,6 +92,45 @@ export default function App() {
       setSecondEmployee(employees[currIdx + 1]);
     } else {
       setSecondEmployee(employees[0]);
+    }
+  };
+
+  // Add / Edit Employee
+  const handleOpenAddEmployee = () => {
+    setEmployeeToEdit(null);
+    setIsEmployeeModalOpen(true);
+  };
+
+  const handleOpenEditEmployee = (emp) => {
+    setEmployeeToEdit(emp || selectedEmployee);
+    setIsEmployeeModalOpen(true);
+  };
+
+  const handleSaveEmployee = (savedEmp) => {
+    setEmployees(prev => {
+      const exists = prev.some(e => e.id === savedEmp.id);
+      if (exists) {
+        return prev.map(e => e.id === savedEmp.id ? savedEmp : e);
+      } else {
+        return [savedEmp, ...prev];
+      }
+    });
+
+    if (selectedEmployee?.id === savedEmp.id || !selectedEmployee) {
+      setSelectedEmployee(savedEmp);
+    }
+    if (secondEmployee?.id === savedEmp.id) {
+      setSecondEmployee(savedEmp);
+    }
+  };
+
+  const handleDeleteEmployee = (id) => {
+    setEmployees(prev => prev.filter(e => e.id !== id));
+    if (selectedEmployee?.id === id) {
+      setSelectedEmployee(employees.find(e => e.id !== id) || null);
+    }
+    if (secondEmployee?.id === id) {
+      setSecondEmployee(employees.find(e => e.id !== id) || null);
     }
   };
 
@@ -126,6 +169,7 @@ export default function App() {
           employees={employees}
           selectedId={selectedEmployee?.id}
           onSelectEmployee={handleSelectFirstEmployee}
+          onOpenAddEmployee={handleOpenAddEmployee}
         />
 
         {/* Right / Center: Receipt View */}
@@ -179,8 +223,19 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Actions: Share & Print */}
+              {/* Actions: Edit, Share & Print */}
               <div className="flex items-center gap-2">
+                {selectedEmployee && (
+                  <button
+                    onClick={() => handleOpenEditEmployee(selectedEmployee)}
+                    className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg border border-blue-200 transition cursor-pointer"
+                    title="Editar datos, salario o deducciones de este trabajador"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                    <span>Editar</span>
+                  </button>
+                )}
+
                 <button
                   onClick={handleCopyDirectLink}
                   className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg border border-slate-200 transition cursor-pointer"
@@ -214,9 +269,14 @@ export default function App() {
               <div className="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50/80 p-2.5 rounded-lg">
                 {/* Persona Arriba */}
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1 flex items-center gap-1">
-                    <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-                    Persona Arriba (Superior):
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1 flex items-center justify-between">
+                    <span className="flex items-center gap-1">
+                      <span className="w-2 h-2 rounded-full bg-blue-600"></span>
+                      Persona Arriba (Superior):
+                    </span>
+                    <span className="text-[10px] text-slate-500 font-normal">
+                      Sede: <strong>{selectedEmployee?.sede || 'SABANETA'}</strong>
+                    </span>
                   </label>
                   <select
                     value={selectedEmployee?.id || ''}
@@ -224,11 +284,11 @@ export default function App() {
                       const emp = employees.find(x => x.id === parseInt(e.target.value, 10));
                       if (emp) setSelectedEmployee(emp);
                     }}
-                    className="w-full bg-white border border-slate-300 rounded-md py-1 px-2 text-xs font-medium focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none"
+                    className="w-full bg-white border border-slate-300 rounded-md py-1 px-2 text-xs font-medium focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none cursor-pointer"
                   >
                     {employees.map(e => (
                       <option key={e.id} value={e.id}>
-                        {e.nombre} (V-{e.cedula}) - {e.cargo}
+                        [{e.sede || 'SABANETA'}] {e.nombre} (V-{e.cedula})
                       </option>
                     ))}
                   </select>
@@ -241,14 +301,19 @@ export default function App() {
                       <span className="w-2 h-2 rounded-full bg-emerald-600"></span>
                       Persona Abajo (Inferior):
                     </label>
-                    <button
-                      onClick={handleSelectNextForSecond}
-                      className="text-[10px] text-emerald-700 hover:text-emerald-800 font-semibold flex items-center gap-0.5 cursor-pointer"
-                      title="Seleccionar automáticamente el siguiente trabajador en la lista"
-                    >
-                      <span>Siguiente</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] text-slate-500 font-normal">
+                        Sede: <strong>{secondEmployee?.sede || 'SABANETA'}</strong>
+                      </span>
+                      <button
+                        onClick={handleSelectNextForSecond}
+                        className="text-[10px] text-emerald-700 hover:text-emerald-800 font-semibold flex items-center gap-0.5 cursor-pointer"
+                        title="Seleccionar el siguiente trabajador"
+                      >
+                        <span>Siguiente</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </button>
+                    </div>
                   </div>
                   <select
                     value={secondEmployee?.id || ''}
@@ -256,11 +321,11 @@ export default function App() {
                       const emp = employees.find(x => x.id === parseInt(e.target.value, 10));
                       if (emp) setSecondEmployee(emp);
                     }}
-                    className="w-full bg-white border border-slate-300 rounded-md py-1 px-2 text-xs font-medium focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
+                    className="w-full bg-white border border-slate-300 rounded-md py-1 px-2 text-xs font-medium focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none cursor-pointer"
                   >
                     {employees.map(e => (
                       <option key={e.id} value={e.id}>
-                        {e.nombre} (V-{e.cedula}) - {e.cargo}
+                        [{e.sede || 'SABANETA'}] {e.nombre} (V-{e.cedula})
                       </option>
                     ))}
                   </select>
@@ -287,12 +352,20 @@ export default function App() {
 
           {/* Tips */}
           <div className="no-print mt-6 text-center text-xs text-slate-500 max-w-lg">
-            💡 <strong>Modo 2 personas distintas:</strong> Imprime a dos trabajadores diferentes en la misma hoja tamaño carta. Al salir de la impresora, cortas por la línea punteada del medio y le entregas su recibo a cada uno, ahorrando el 50% de las hojas de papel.
+            💡 <strong>Gestión por Sedes:</strong> En la barra izquierda puedes filtrar por <strong>SABANETA, NORTE, COBRANZA, LA LIMPIA, SUR, LOS PUERTOS, SALUD MOVIL, ZULIA SALUD, GERENCI o POLICIAS</strong>. También puedes hacer clic en <em>+ Agregar</em> o en <em>Editar</em> para modificar cualquier dato.
           </div>
         </main>
       </div>
 
       {/* Modals */}
+      <EmployeeModal
+        isOpen={isEmployeeModalOpen}
+        onClose={() => setIsEmployeeModalOpen(false)}
+        employeeToEdit={employeeToEdit}
+        onSave={handleSaveEmployee}
+        onDelete={handleDeleteEmployee}
+      />
+
       <BatchPrintModal
         isOpen={isBatchPrintOpen}
         onClose={() => setIsBatchPrintOpen(false)}
