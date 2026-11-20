@@ -34,21 +34,21 @@ export function SingleReceiptSlip({ employee, companyConfig, copyLabel = '', com
   } = companyConfig || {};
 
   return (
-    <div className={`receipt-slip text-black font-sans leading-tight bg-white ${compact ? 'text-[11.5px] p-4 sm:p-5' : 'text-[13px] p-6 sm:p-8'}`}>
+    <div className={`receipt-slip text-black font-sans leading-tight bg-white ${compact ? 'text-[11px] p-3.5 sm:p-4' : 'text-[13px] p-6 sm:p-8'}`}>
       {/* Header */}
-      <div className={compact ? 'mb-2' : 'mb-3'}>
+      <div className={compact ? 'mb-1.5' : 'mb-3'}>
         <div className="font-bold text-[13px] sm:text-[14px] uppercase tracking-wide">{companyName}</div>
         <div className="text-[12px] font-semibold">RIF {rif}</div>
         <div className="text-[11px] text-gray-700">{address}</div>
 
-        <div className={`text-center font-bold tracking-wider ${compact ? 'text-[13px] mt-1.5 mb-1.5' : 'text-[15px] mt-2.5 mb-2'}`}>
+        <div className={`text-center font-bold tracking-wider ${compact ? 'text-[13px] mt-1 mb-1' : 'text-[15px] mt-2.5 mb-2'}`}>
           RECIBO DE PAGO
           {copyLabel && <span className="text-[11px] font-normal text-gray-600 ml-2">({copyLabel})</span>}
         </div>
       </div>
 
       {/* Employee Box */}
-      <div className={`border-[1.5px] border-black space-y-0.5 bg-white ${compact ? 'p-2 mb-2 text-[11px]' : 'p-2.5 mb-3 text-[12px]'}`}>
+      <div className={`border-[1.5px] border-black space-y-0.5 bg-white ${compact ? 'p-1.5 mb-1.5 text-[11px]' : 'p-2.5 mb-3 text-[12px]'}`}>
         <div className="flex justify-between items-center">
           <div className="flex-1 pr-2">
             <span className="font-bold">Empleado: </span>
@@ -97,14 +97,14 @@ export function SingleReceiptSlip({ employee, companyConfig, copyLabel = '', com
       </div>
 
       {/* Main Table: DESCRIPCION | ASIGNACION | DEDUCCION */}
-      <div className={`w-full ${compact ? 'mb-3' : 'mb-5'}`}>
-        <div className="border-t-[1.5px] border-b-[1.5px] border-black py-1 flex font-bold text-[11px] sm:text-[12px] uppercase tracking-wider">
+      <div className={`w-full ${compact ? 'mb-2' : 'mb-5'}`}>
+        <div className="border-t-[1.5px] border-b-[1.5px] border-black py-0.5 flex font-bold text-[11px] sm:text-[12px] uppercase tracking-wider">
           <div className="flex-1">DESCRIPCION</div>
           <div className="w-36 sm:w-44 text-right pr-4 sm:pr-6">ASIGNACION</div>
           <div className="w-28 sm:w-36 text-right">DEDUCCION</div>
         </div>
 
-        <div className="py-1 flex items-center">
+        <div className="py-0.5 flex items-center">
           <div className="flex-1 font-semibold">
             UTILIDADES {diasCalcular} DIAS
           </div>
@@ -116,7 +116,7 @@ export function SingleReceiptSlip({ employee, companyConfig, copyLabel = '', com
           </div>
         </div>
 
-        <div className="border-[1.5px] border-black py-0.5 px-3 my-1 flex justify-between items-center font-bold">
+        <div className="border-[1.5px] border-black py-0.5 px-3 my-0.5 flex justify-between items-center font-bold">
           <div>TOTAL ASIGNACIONES</div>
           <div className="w-36 sm:w-44 text-right pr-1 sm:pr-2">{formatBs(utilidades).replace('Bs. ', '')}</div>
         </div>
@@ -152,42 +152,49 @@ export function SingleReceiptSlip({ employee, companyConfig, copyLabel = '', com
           <div className="w-28 sm:w-36 text-right pr-1">{formatBs(totalDeducciones).replace('Bs. ', '')}</div>
         </div>
 
-        <div className={`flex justify-end items-center font-bold ${compact ? 'py-1 text-[13px]' : 'py-2 text-[14px]'}`}>
+        <div className={`flex justify-end items-center font-bold ${compact ? 'py-0.5 text-[12.5px]' : 'py-2 text-[14px]'}`}>
           <span className="mr-3">NETO A COBRAR:</span>
           <span className="bg-slate-100 px-2 py-0.5 border border-black">{formatBs(neto)}</span>
         </div>
       </div>
 
       {/* Signature Section */}
-      <div className={compact ? 'mt-4 pt-1' : 'mt-8 pt-3'}>
-        <div className={`font-bold mb-5 ${compact ? 'text-[11px]' : 'text-[12px]'}`}>
+      <div className={compact ? 'mt-3 pt-0.5' : 'mt-8 pt-3'}>
+        <div className={`font-bold mb-4 ${compact ? 'text-[10.5px]' : 'text-[12px]'}`}>
           RECIBI CONFORME:
         </div>
-        <div className="w-56 sm:w-64 border-t border-black pt-1">
-          <div className={`font-bold ${compact ? 'text-[11px]' : 'text-[12px]'}`}>FIRMA DEL TRABAJADOR</div>
-          <div className={`font-semibold ${compact ? 'text-[11px]' : 'text-[12px]'}`}>C.I.: {cedula}</div>
+        <div className="w-56 sm:w-64 border-t border-black pt-0.5">
+          <div className={`font-bold ${compact ? 'text-[10.5px]' : 'text-[12px]'}`}>FIRMA DEL TRABAJADOR</div>
+          <div className={`font-semibold ${compact ? 'text-[10.5px]' : 'text-[12px]'}`}>C.I.: {cedula}</div>
         </div>
       </div>
     </div>
   );
 }
 
-export default function ReceiptView({ employee, companyConfig, printMode = 'two_per_page' }) {
+export default function ReceiptView({
+  employee,
+  secondEmployee = null,
+  companyConfig,
+  printMode = 'two_different_workers'
+}) {
   if (!employee) return null;
 
-  if (printMode === 'two_per_page') {
+  // Modo: 2 personas distintas en la misma hoja (arriba y abajo)
+  if (printMode === 'two_different_workers') {
+    const bottomEmp = secondEmployee || employee;
     return (
       <div className="receipt-page bg-white text-black max-w-[800px] mx-auto selection:bg-none">
-        {/* Recibo Superior: Original Trabajador */}
+        {/* Recibo Superior: Trabajador 1 */}
         <SingleReceiptSlip
           employee={employee}
           companyConfig={companyConfig}
-          copyLabel="ORIGINAL - TRABAJADOR"
+          copyLabel=""
           compact={true}
         />
 
         {/* Línea de corte para tijeras */}
-        <div className="relative py-2 select-none">
+        <div className="relative py-1.5 select-none my-0.5">
           <div className="border-b-2 border-dashed border-gray-400 w-full"></div>
           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-3 text-[10px] text-gray-500 font-semibold tracking-wider flex items-center gap-1.5 border border-dashed border-gray-300 rounded-full">
             <span>✂</span>
@@ -196,7 +203,40 @@ export default function ReceiptView({ employee, companyConfig, printMode = 'two_
           </div>
         </div>
 
-        {/* Recibo Inferior: Copia Empresa / Archivo */}
+        {/* Recibo Inferior: Trabajador 2 */}
+        <SingleReceiptSlip
+          employee={bottomEmp}
+          companyConfig={companyConfig}
+          copyLabel=""
+          compact={true}
+        />
+      </div>
+    );
+  }
+
+  // Modo: 2 copias del mismo trabajador (Original + Copia)
+  if (printMode === 'two_same_worker') {
+    return (
+      <div className="receipt-page bg-white text-black max-w-[800px] mx-auto selection:bg-none">
+        {/* Recibo Superior: Original */}
+        <SingleReceiptSlip
+          employee={employee}
+          companyConfig={companyConfig}
+          copyLabel="ORIGINAL - TRABAJADOR"
+          compact={true}
+        />
+
+        {/* Línea de corte para tijeras */}
+        <div className="relative py-1.5 select-none my-0.5">
+          <div className="border-b-2 border-dashed border-gray-400 w-full"></div>
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-3 text-[10px] text-gray-500 font-semibold tracking-wider flex items-center gap-1.5 border border-dashed border-gray-300 rounded-full">
+            <span>✂</span>
+            <span>CORTAR AQUÍ</span>
+            <span>✂</span>
+          </div>
+        </div>
+
+        {/* Recibo Inferior: Copia Archivo */}
         <SingleReceiptSlip
           employee={employee}
           companyConfig={companyConfig}
@@ -207,7 +247,7 @@ export default function ReceiptView({ employee, companyConfig, printMode = 'two_
     );
   }
 
-  // Formato individual 1 por hoja
+  // Modo: 1 recibo por hoja
   return (
     <div className="receipt-page bg-white text-black max-w-[800px] mx-auto selection:bg-none">
       <SingleReceiptSlip
