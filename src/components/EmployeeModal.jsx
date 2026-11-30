@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { X, UserPlus, UserCheck, Trash2 } from 'lucide-react';
 import { formatBs, cleanNumber } from '../utils/formatters';
 
@@ -11,7 +11,7 @@ const SEDES_LIST = [
   'LOS PUERTOS',
   'SALUD MOVIL',
   'ZULIA SALUD',
-  'GERENCI',
+  'GERENCIA',
   'POLICIAS'
 ];
 

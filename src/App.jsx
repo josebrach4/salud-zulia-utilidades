@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import Header from './components/Header';
 import EmployeeList from './components/EmployeeList';
 import ReceiptView from './components/ReceiptView';
@@ -352,7 +352,7 @@ export default function App() {
 
           {/* Tips */}
           <div className="no-print mt-6 text-center text-xs text-slate-500 max-w-lg">
-            💡 <strong>Gestión por Sedes:</strong> En la barra izquierda puedes filtrar por <strong>SABANETA, NORTE, COBRANZA, LA LIMPIA, SUR, LOS PUERTOS, SALUD MOVIL, ZULIA SALUD, GERENCI o POLICIAS</strong>. También puedes hacer clic en <em>+ Agregar</em> o en <em>Editar</em> para modificar cualquier dato.
+            💡 <strong>Gestión por Sedes:</strong> En la barra izquierda puedes filtrar por <strong>SABANETA, NORTE, COBRANZA, LA LIMPIA, SUR, LOS PUERTOS, SALUD MOVIL, ZULIA SALUD, GERENCIA o POLICIAS</strong>. También puedes hacer clic en <em>+ Agregar</em> o en <em>Editar</em> para modificar cualquier dato.
           </div>
         </main>
       </div>

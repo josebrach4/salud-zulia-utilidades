@@ -1,5 +1,5 @@
-import React from 'react';
-import { formatBs } from '../utils/formatters';
+﻿import React from 'react';
+import { formatBs, formatCedula } from '../utils/formatters';
 
 export function SingleReceiptSlip({ employee, companyConfig, copyLabel = '', compact = false }) {
   if (!employee) return null;
@@ -55,8 +55,8 @@ export function SingleReceiptSlip({ employee, companyConfig, copyLabel = '', com
             <span className="font-semibold uppercase">{nombre}</span>
           </div>
           <div className="w-[240px] sm:w-[270px]">
-            <span className="font-bold">Cedula de Identidad: </span>
-            <span className="font-semibold">{cedula}</span>
+            <span className="font-bold">Cédula de Identidad: </span>
+            <span className="font-semibold">{formatCedula(cedula)}</span>
           </div>
         </div>
 
@@ -74,7 +74,7 @@ export function SingleReceiptSlip({ employee, companyConfig, copyLabel = '', com
         <div className="flex justify-between items-center">
           <div className="flex-1 pr-2">
             <span className="font-bold">Fecha de Ingreso: </span>
-            <span>{fechaIngreso}</span>
+            <span>{fechaIngreso.includes("-") ? fechaIngreso.split("-").reverse().join("/") : fechaIngreso}</span>
           </div>
           <div className="w-[240px] sm:w-[270px]">
             <span className="font-bold">Salario Mensual: </span>
@@ -165,7 +165,7 @@ export function SingleReceiptSlip({ employee, companyConfig, copyLabel = '', com
         </div>
         <div className="w-56 sm:w-64 border-t border-black pt-0.5">
           <div className={`font-bold ${compact ? 'text-[10.5px]' : 'text-[12px]'}`}>FIRMA DEL TRABAJADOR</div>
-          <div className={`font-semibold ${compact ? 'text-[10.5px]' : 'text-[12px]'}`}>C.I.: {cedula}</div>
+          <div className={`font-semibold ${compact ? 'text-[10.5px]' : 'text-[12px]'}`}>C.I.: {formatCedula(cedula)}</div>
         </div>
       </div>
     </div>

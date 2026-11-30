@@ -28,3 +28,21 @@ export function cleanNumber(str) {
   const num = parseFloat(cleaned);
   return isNaN(num) ? 0 : num;
 }
+
+/**
+ * Formatea una cedula venezolana para mostrar en el recibo.
+ * Entrada: "22174172" o "22.174.172" o "V-22174172"
+ * Salida:  "V-22.174.172"
+ */
+export function formatCedula(value) {
+  if (!value) return '';
+  const str = String(value).trim();
+  // Detectar si empieza con prefijo E- (extranjero)
+  const prefix = /^E[-\s]/i.test(str) ? 'E' : 'V';
+  // Extraer solo los digitos
+  const digits = str.replace(/[^0-9]/g, '');
+  if (!digits) return str;
+  // Formatear con puntos como separador de miles venezolano
+  const formatted = digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return `${prefix}-${formatted}`;
+}
