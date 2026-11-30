@@ -2,6 +2,21 @@ import React, { useState } from 'react';
 import { RefreshCw, FileSpreadsheet, X, Check, Upload, AlertCircle } from 'lucide-react';
 import { parseCSVData } from '../utils/csvParser';
 
+const DEFAULT_SPREADSHEET_ID = '1kmjotX7NACq5ApTddK63xAc5s1WnbXfedXpdev5wsrk';
+
+const SEDE_TABS = [
+  { sede: 'SABANETA', gid: '0' },
+  { sede: 'NORTE', gid: '1426423149' },
+  { sede: 'COBRANZA', gid: '1063673487' },
+  { sede: 'LA LIMPIA', gid: '1775179961' },
+  { sede: 'SUR', gid: '1821544211' },
+  { sede: 'LOS PUERTOS', gid: '857465717' },
+  { sede: 'SALUD MOVIL', gid: '632080982' },
+  { sede: 'ZULIA SALUD', gid: '562663496' },
+  { sede: 'GERENCIA', gid: '1806767493' },
+  { sede: 'POLICIAS', gid: '1656279470' }
+];
+
 export default function SheetSyncModal({
   isOpen,
   onClose,
@@ -9,7 +24,7 @@ export default function SheetSyncModal({
   currentCount
 }) {
   const [sheetUrl, setSheetUrl] = useState(
-    'https://docs.google.com/spreadsheets/d/1kmjotX7NACq5ApTddK63xAc5s1WnbXfedXpdev5wsrk/export?format=csv'
+    `https://docs.google.com/spreadsheets/d/${DEFAULT_SPREADSHEET_ID}/edit?usp=sharing`
   );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -22,23 +37,58 @@ export default function SheetSyncModal({
     setError('');
     setSuccessMsg('');
     try {
-      // Direct fetch or via CORS proxy if needed
-      let url = sheetUrl.trim();
-      if (url.includes('/edit')) {
-        url = url.replace(/\/edit.*$/, '/export?format=csv');
+      const rawUrl = sheetUrl.trim();
+      const idMatch = rawUrl.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+      const spreadsheetId = idMatch ? idMatch[1] : null;
+
+      // Si es la hoja de Salud Zulia (o no tiene gid específico), sincronizar TODAS las 10 sedes
+      const hasSpecificGid = /[?&#]gid=\d+/.test(rawUrl) && spreadsheetId !== DEFAULT_SPREADSHEET_ID;
+
+      if (spreadsheetId && !hasSpecificGid) {
+        const results = await Promise.all(
+          SEDE_TABS.map(async ({ sede, gid }) => {
+            const tabUrl = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/export?format=csv&gid=${gid}`;
+            const res = await fetch(tabUrl);
+            if (!res.ok) {
+              throw new Error(`No se pudo acceder a la pestaña ${sede}. Verifica que la hoja sea pública.`);
+            }
+            const text = await res.text();
+            return parseCSVData(text, sede);
+          })
+        );
+
+        let nextId = 1;
+        const allEmployees = results.flat().map(emp => ({
+          ...emp,
+          id: nextId++
+        }));
+
+        if (allEmployees.length === 0) {
+          throw new Error('No se detectaron empleados en las pestañas de Google Sheets.');
+        }
+
+        onUpdateEmployees(allEmployees);
+        setSuccessMsg(`¡Sincronización exitosa! Se actualizaron ${allEmployees.length} empleados en las 10 sedes.`);
+      } else {
+        let url = rawUrl;
+        if (url.includes('/edit')) {
+          url = url.replace(/\/edit.*$/, '/export?format=csv');
+        }
+
+        const res = await fetch(url);
+        if (!res.ok) {
+          throw new Error('No se pudo acceder a la hoja de Google Sheets. Asegúrate de que tenga permisos públicos para lectura.');
+        }
+
+        const text = await res.text();
+        const parsed = parseCSVData(text);
+        if (!parsed || parsed.length === 0) {
+          throw new Error('No se detectaron empleados en el formato esperado.');
+        }
+
+        onUpdateEmployees(parsed);
+        setSuccessMsg(`¡Sincronización exitosa! Se actualizaron ${parsed.length} empleados.`);
       }
-
-      const res = await fetch(url);
-      if (!res.ok) throw new Error('No se pudo acceder a la hoja de Google Sheets. Asegúrate de que tenga permisos públicos para lectura.');
-
-      const text = await res.text();
-      const parsed = parseCSVData(text);
-      if (!parsed || parsed.length === 0) {
-        throw new Error('No se detectaron empleados en el formato esperado.');
-      }
-
-      onUpdateEmployees(parsed);
-      setSuccessMsg(`¡Sincronización exitosa! Se actualizaron ${parsed.length} empleados.`);
     } catch (err) {
       setError(err.message || 'Error al sincronizar con Google Sheets');
     } finally {
@@ -80,13 +130,13 @@ export default function SheetSyncModal({
                 Sincronización de Datos
               </h2>
               <p className="text-xs text-slate-500">
-                Base de datos actual: {currentCount} trabajadores
+                Base de datos actual: {currentCount} trabajadores (10 sedes)
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200 transition"
+            className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200 transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -119,7 +169,7 @@ export default function SheetSyncModal({
               placeholder="https://docs.google.com/spreadsheets/d/.../edit"
             />
             <p className="text-[10px] text-slate-400 mt-1">
-              La hoja debe estar compartida con permiso de lectura a &quot;Cualquier persona con el enlace&quot;.
+              Sincroniza automáticamente las 10 sedes (Sabaneta, Norte, Cobranza, La Limpia, Sur, Los Puertos, Salud Móvil, Zulia Salud, Gerencia y Policías).
             </p>
           </div>
 
@@ -129,7 +179,7 @@ export default function SheetSyncModal({
             className="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg shadow transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            {loading ? 'Sincronizando...' : 'Sincronizar ahora con Google Sheets'}
+            {loading ? 'Sincronizando todas las sedes...' : 'Sincronizar ahora con Google Sheets'}
           </button>
 
           <div className="relative flex py-1 items-center">

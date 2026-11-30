@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Search, Filter, MapPin, UserPlus, Building2 } from 'lucide-react';
-import { formatBs } from '../utils/formatters';
+import { formatBs, formatCedula } from '../utils/formatters';
 
 export default function EmployeeList({
   employees,
@@ -183,7 +183,7 @@ export default function EmployeeList({
 
                   <div className="flex items-center justify-between text-[11px] text-slate-500">
                     <span className="truncate pr-1">{emp.cargo}</span>
-                    <span className="text-slate-400 shrink-0 font-mono">V-{emp.cedula}</span>
+                    <span className="text-slate-400 shrink-0 font-mono">{formatCedula(emp.cedula)}</span>
                   </div>
 
                   <div className="mt-1 flex items-center gap-1.5 flex-wrap">

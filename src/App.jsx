@@ -8,7 +8,7 @@ import SheetSyncModal from './components/SheetSyncModal';
 import EmployeeModal from './components/EmployeeModal';
 import defaultEmployees from './data/defaultEmployees.json';
 import { Printer, Check, Copy, Edit3, UserPlus, Users, Scissors, ArrowRight } from 'lucide-react';
-import { formatBs } from './utils/formatters';
+import { formatBs, formatCedula } from './utils/formatters';
 
 const DEFAULT_CONFIG = {
   companyName: 'PLAN MEDICO SALUD ZULIA, C.A',
@@ -20,7 +20,7 @@ const DEFAULT_CONFIG = {
 
 export default function App() {
   const [employees, setEmployees] = useState(() => {
-    const saved = localStorage.getItem('sz_employees_v2');
+    const saved = localStorage.getItem('sz_employees_v3');
     return saved ? JSON.parse(saved) : defaultEmployees;
   });
 
@@ -54,7 +54,7 @@ export default function App() {
 
   // Persistence
   useEffect(() => {
-    localStorage.setItem('sz_employees_v2', JSON.stringify(employees));
+    localStorage.setItem('sz_employees_v3', JSON.stringify(employees));
   }, [employees]);
 
   useEffect(() => {
@@ -288,7 +288,7 @@ export default function App() {
                   >
                     {employees.map(e => (
                       <option key={e.id} value={e.id}>
-                        [{e.sede || 'SABANETA'}] {e.nombre} (V-{e.cedula})
+                        [{e.sede || 'SABANETA'}] {e.nombre} ({formatCedula(e.cedula)})
                       </option>
                     ))}
                   </select>
@@ -325,7 +325,7 @@ export default function App() {
                   >
                     {employees.map(e => (
                       <option key={e.id} value={e.id}>
-                        [{e.sede || 'SABANETA'}] {e.nombre} (V-{e.cedula})
+                        [{e.sede || 'SABANETA'}] {e.nombre} ({formatCedula(e.cedula)})
                       </option>
                     ))}
                   </select>
